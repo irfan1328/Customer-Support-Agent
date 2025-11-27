@@ -1,0 +1,123 @@
+[
+  {
+    "id": 1,
+    "query": "My internet connection keeps dropping. Can you help?",
+    "category": "Technical",
+    "sentiment": "Negative"
+  },
+  {
+    "id": 2,
+    "query": "I need help setting up my account",
+    "category": "Technical",
+    "sentiment": "Neutral"
+  },
+  {
+    "id": 3,
+    "query": "The app crashes every time I try to upload a file",
+    "category": "Technical",
+    "sentiment": "Negative"
+  },
+  {
+    "id": 4,
+    "query": "How do I reset my password?",
+    "category": "Technical",
+    "sentiment": "Neutral"
+  },
+  {
+    "id": 5,
+    "query": "I can't log into my account",
+    "category": "Technical",
+    "sentiment": "Negative"
+  },
+  {
+    "id": 6,
+    "query": "Where can I find my receipt?",
+    "category": "Billing",
+    "sentiment": "Neutral"
+  },
+  {
+    "id": 7,
+    "query": "I was charged twice for my subscription",
+    "category": "Billing",
+    "sentiment": "Negative"
+  },
+  {
+    "id": 8,
+    "query": "Can I get a refund for my last purchase?",
+    "category": "Billing",
+    "sentiment": "Neutral"
+  },
+  {
+    "id": 9,
+    "query": "What payment methods do you accept?",
+    "category": "Billing",
+    "sentiment": "Neutral"
+  },
+  {
+    "id": 10,
+    "query": "I haven't received my invoice yet",
+    "category": "Billing",
+    "sentiment": "Negative"
+  },
+  {
+    "id": 11,
+    "query": "What are your business hours?",
+    "category": "General",
+    "sentiment": "Neutral"
+  },
+  {
+    "id": 12,
+    "query": "Do you offer student discounts?",
+    "category": "General",
+    "sentiment": "Neutral"
+  },
+  {
+    "id": 13,
+    "query": "Thank you for the excellent service!",
+    "category": "General",
+    "sentiment": "Positive"
+  },
+  {
+    "id": 14,
+    "query": "How do I contact customer service?",
+    "category": "General",
+    "sentiment": "Neutral"
+  },
+  {
+    "id": 15,
+    "query": "I'm very disappointed with your service",
+    "category": "General",
+    "sentiment": "Negative"
+  },
+  {
+    "id": 16,
+    "query": "The website is not loading properly",
+    "category": "Technical",
+    "sentiment": "Negative"
+  },
+  {
+    "id": 17,
+    "query": "How do I update my profile information?",
+    "category": "Technical",
+    "sentiment": "Neutral"
+  },
+  {
+    "id": 18,
+    "query": "My subscription was renewed but I didn't authorize it",
+    "category": "Billing",
+    "sentiment": "Negative"
+  },
+  {
+    "id": 19,
+    "query": "What is your return policy?",
+    "category": "General",
+    "sentiment": "Neutral"
+  },
+  {
+    "id": 20,
+    "query": "I love your new feature update!",
+    "category": "General",
+    "sentiment": "Positive"
+  }
+]
+
