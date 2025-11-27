@@ -39,7 +39,8 @@ TEST_QUERIES = {
             "What payment methods do you accept?",
             "Can I get a refund for my last purchase?",
             "How do I update my payment information?",
-            "What is the billing cycle for my subscription?"
+            "What is the billing cycle for my subscriptload_dotenv()
+            groq_api_key = os.getenv("GROQ_API_KEY")ion?"
         ],
         "positive": [
             "Thank you for the quick refund processing!",
@@ -72,6 +73,7 @@ TEST_QUERIES = {
     }
 }
 
+
 def get_all_test_queries():
     """Get all test queries as a flat list."""
     all_queries = []
@@ -85,12 +87,13 @@ def get_all_test_queries():
                 })
     return all_queries
 
+
 def get_queries_by_category(category: str):
     """Get all queries for a specific category."""
     category_lower = category.lower()
     if category_lower not in TEST_QUERIES:
         return []
-    
+
     queries = []
     for sentiment, query_list in TEST_QUERIES[category_lower].items():
         for query in query_list:
@@ -100,6 +103,7 @@ def get_queries_by_category(category: str):
                 "expected_sentiment": sentiment.capitalize()
             })
     return queries
+
 
 def get_queries_by_sentiment(sentiment: str):
     """Get all queries for a specific sentiment."""
@@ -115,13 +119,14 @@ def get_queries_by_sentiment(sentiment: str):
                 })
     return queries
 
+
 if __name__ == "__main__":
     print("=" * 60)
     print("Customer Support Agent - Test Queries")
     print("=" * 60)
-    
+
     print(f"\nTotal test queries: {len(get_all_test_queries())}")
-    
+
     print("\n" + "-" * 60)
     print("Queries by Category:")
     print("-" * 60)
@@ -130,7 +135,7 @@ if __name__ == "__main__":
         print(f"\n{category.upper()}: {len(queries)} queries")
         for i, q in enumerate(queries[:2], 1):  # Show first 2
             print(f"  {i}. {q['query'][:60]}...")
-    
+
     print("\n" + "-" * 60)
     print("Queries by Sentiment:")
     print("-" * 60)
@@ -139,4 +144,3 @@ if __name__ == "__main__":
         print(f"\n{sentiment.upper()}: {len(queries)} queries")
         for i, q in enumerate(queries[:2], 1):  # Show first 2
             print(f"  {i}. {q['query'][:60]}...")
-
