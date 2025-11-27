@@ -8,13 +8,17 @@ from typing import Dict, TypedDict, List
 from pathlib import Path
 from langgraph.graph import StateGraph, END
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_openai import ChatOpenAI
+from langchain_groq import ChatGroq
 from dotenv import load_dotenv
 import os
 
 # Load environment variables
 load_dotenv()
-os.environ["OPENAI_API_KEY"] = os.getenv('OPENAI_API_KEY')
+groq_api_key = os.getenv("GROQ_API_KEY")
+
+# Optional: ensure Groq key exists
+if not groq_api_key:
+    raise ValueError("GROQ_API_KEY is missing from .env file")
 
 # Define State Structure
 
@@ -25,16 +29,27 @@ class State(TypedDict):
     sentiment: str
     response: str
 
+
+# -------------------------------------------------------
+# Helper function to create Groq LLM
+# -------------------------------------------------------
+def get_llm():
+    return ChatGroq(
+        model="llama-3.1-8b-instant",   # or llama3-70b-8192
+        temperature=0
+    )
+
+
+# -------------------------------------------------------
 # Node Functions
-
-
+# -------------------------------------------------------
 def categorize(state: State) -> State:
     """Categorize the customer query into Technical, Billing, or General."""
     prompt = ChatPromptTemplate.from_template(
         "Categorize the following customer query into one of these categories: "
         "Technical, Billing, General. Respond with only the category name. Query: {query}"
     )
-    chain = prompt | ChatOpenAI(temperature=0)
+    chain = prompt | get_llm()
     category = chain.invoke({"query": state["query"]}).content.strip()
     return {"category": category}
 
@@ -45,7 +60,7 @@ def analyze_sentiment(state: State) -> State:
         "Analyze the sentiment of the following customer query. "
         "Respond with only one word: either 'Positive', 'Neutral', or 'Negative'. Query: {query}"
     )
-    chain = prompt | ChatOpenAI(temperature=0)
+    chain = prompt | get_llm()
     sentiment = chain.invoke({"query": state["query"]}).content.strip()
     return {"sentiment": sentiment}
 
@@ -55,7 +70,7 @@ def handle_technical(state: State) -> State:
     prompt = ChatPromptTemplate.from_template(
         "Provide a helpful and professional technical support response to the following query: {query}"
     )
-    chain = prompt | ChatOpenAI(temperature=0)
+    chain = prompt | get_llm()
     response = chain.invoke({"query": state["query"]}).content
     return {"response": response}
 
@@ -65,7 +80,7 @@ def handle_billing(state: State) -> State:
     prompt = ChatPromptTemplate.from_template(
         "Provide a helpful and professional billing support response to the following query: {query}"
     )
-    chain = prompt | ChatOpenAI(temperature=0)
+    chain = prompt | get_llm()
     response = chain.invoke({"query": state["query"]}).content
     return {"response": response}
 
@@ -75,18 +90,22 @@ def handle_general(state: State) -> State:
     prompt = ChatPromptTemplate.from_template(
         "Provide a helpful and professional general support response to the following query: {query}"
     )
-    chain = prompt | ChatOpenAI(temperature=0)
+    chain = prompt | get_llm()
     response = chain.invoke({"query": state["query"]}).content
     return {"response": response}
 
 
 def escalate(state: State) -> State:
     """Escalate the query to a human agent due to negative sentiment."""
-    return {"response": "This query has been escalated to a human agent due to its negative sentiment. A support representative will contact you shortly."}
+    return {
+        "response": "This query has been escalated to a human agent due to negative sentiment. A support representative will contact you shortly."
+    }
 
 
+# -------------------------------------------------------
+# Routing Logic
+# -------------------------------------------------------
 def route_query(state: State) -> str:
-    """Route the query based on its sentiment and category."""
     sentiment = state.get("sentiment", "").lower()
     category = state.get("category", "").lower()
 
@@ -100,10 +119,11 @@ def route_query(state: State) -> str:
         return "handle_general"
 
 
-# Create and Configure the Graph
+# -------------------------------------------------------
+# Graph Definition
+# -------------------------------------------------------
 workflow = StateGraph(State)
 
-# Add nodes
 workflow.add_node("categorize", categorize)
 workflow.add_node("analyze_sentiment", analyze_sentiment)
 workflow.add_node("handle_technical", handle_technical)
@@ -111,8 +131,8 @@ workflow.add_node("handle_billing", handle_billing)
 workflow.add_node("handle_general", handle_general)
 workflow.add_node("escalate", escalate)
 
-# Add edges
 workflow.add_edge("categorize", "analyze_sentiment")
+
 workflow.add_conditional_edges(
     "analyze_sentiment",
     route_query,
@@ -123,27 +143,21 @@ workflow.add_conditional_edges(
         "escalate": "escalate"
     }
 )
+
 workflow.add_edge("handle_technical", END)
 workflow.add_edge("handle_billing", END)
 workflow.add_edge("handle_general", END)
 workflow.add_edge("escalate", END)
 
-# Set entry point
 workflow.set_entry_point("categorize")
 
-# Compile the graph
 app = workflow.compile()
 
 
+# -------------------------------------------------------
+# API Function
+# -------------------------------------------------------
 def run_customer_support(query: str) -> Dict[str, str]:
-    """Process a customer query through the LangGraph workflow.
-
-    Args:
-        query (str): The customer's query
-
-    Returns:
-        Dict[str, str]: A dictionary containing the query's category, sentiment, and response
-    """
     results = app.invoke({"query": query})
     return {
         "category": results.get("category", "Unknown"),
@@ -152,19 +166,13 @@ def run_customer_support(query: str) -> Dict[str, str]:
     }
 
 
+# -------------------------------------------------------
+# Dataset Loader
+# -------------------------------------------------------
 def load_dataset(file_path: str = "data/customer_support_dataset.json") -> List[Dict]:
-    """Load the customer support dataset from JSON file.
-
-    Args:
-        file_path (str): Path to the JSON dataset file
-
-    Returns:
-        List[Dict]: List of dataset entries
-    """
     try:
         with open(file_path, 'r', encoding='utf-8') as f:
-            data = json.load(f)
-        return data
+            return json.load(f)
     except FileNotFoundError:
         print(f"Dataset file not found: {file_path}")
         return []
@@ -173,8 +181,10 @@ def load_dataset(file_path: str = "data/customer_support_dataset.json") -> List[
         return []
 
 
+# -------------------------------------------------------
+# Manual Test
+# -------------------------------------------------------
 if __name__ == "__main__":
-    # Test the agent
     test_queries = [
         "My internet connection keeps dropping. Can you help?",
         "Where can I find my receipt?",
